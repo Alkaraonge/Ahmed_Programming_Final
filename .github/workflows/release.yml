@@ -38,11 +38,13 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Install apktool/aapt/apksigner
+      - name: Install apktool (official jar) + apksigner
         run: |
           set -e
           sudo apt-get update
-          sudo apt-get install -y apktool aapt apksigner
+          sudo apt-get install -y apksigner wget
+          wget -q https://github.com/iBotPeaches/Apktool/releases/download/v3.0.3/apktool_3.0.3.jar -O /tmp/apktool.jar
+          java -jar /tmp/apktool.jar --version
 
       - name: Sync apktool versionInfo with release tag
         run: |
@@ -64,7 +66,7 @@ jobs:
         run: |
           set -euo pipefail
           APK="Ahmed_BYD_Final_${GITHUB_REF_NAME}.apk"
-          apktool b . -o "$APK"
+          java -jar /tmp/apktool.jar b . -o "$APK"
           ls -lh "$APK"
 
       - name: Sign APK (apksigner) if repo secrets exist
