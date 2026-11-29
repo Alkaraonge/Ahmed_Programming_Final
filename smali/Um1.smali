@@ -1501,7 +1501,11 @@
 
     .line 2
     .line 3
+    invoke-static {p0, v0}, LDk0;->u(Ljava/lang/Object;Ljava/lang/String;)V
+
     .line 4
+    .line 5
+    .line 6
     const/16 v0, 0x2f
 
     .line 7
