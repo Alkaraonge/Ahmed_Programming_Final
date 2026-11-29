@@ -166,7 +166,8 @@
 
     .line 32
     :try_start_0
-    const-string v5, "/api/apps"
+    # KIMI-PATCH: الكتالوج من GitHub مالتنا
+    const-string v5, "https://raw.githubusercontent.com/Alkaraonge/Ahmed_Programming_Final/main/apps.json"
 
     .line 33
     .line 34
