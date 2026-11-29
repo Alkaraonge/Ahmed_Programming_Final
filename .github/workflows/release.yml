@@ -38,12 +38,12 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Install apktool (official jar) + apksigner
+      - name: Install apktool 2.10.0 (نفس نسخة فك الـ APK) + apksigner
         run: |
           set -e
           sudo apt-get update
           sudo apt-get install -y apksigner wget
-          wget -q https://github.com/iBotPeaches/Apktool/releases/download/v3.0.3/apktool_3.0.3.jar -O /tmp/apktool.jar
+          wget -q https://github.com/iBotPeaches/Apktool/releases/download/v2.10.0/apktool_2.10.0.jar -O /tmp/apktool.jar
           java -jar /tmp/apktool.jar --version
 
       - name: Sync apktool versionInfo with release tag
