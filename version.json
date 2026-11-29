@@ -1,8 +1,10 @@
 {
   "version": "1.0.5",
   "versionName": "1.0.5",
-  "versionCode": 105,
+  "versionCode": 100005,
   "url": "https://github.com/Alkaraonge/Ahmed_Programming_Final/releases/download/v1.0.5/Ahmed_BYD_Final_v1.0.5.apk",
   "downloadUrl": "https://github.com/Alkaraonge/Ahmed_Programming_Final/releases/download/v1.0.5/Ahmed_BYD_Final_v1.0.5.apk",
+  "sha256": "362954e6783d36fbee66537097cb57622f9bc0c84a9189cccb7453b85dac8657",
+  "size": 106144344,
   "changelog": "إصلاح نظام التحديث التلقائي وتحسين الاستقرار"
 }
