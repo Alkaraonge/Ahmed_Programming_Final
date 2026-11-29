@@ -1,0 +1,149 @@
+# ============================================================================
+# .github/workflows/release.yml
+# ضعه داخل المستودع بهذا المسار بالضبط:
+#   Ahmed_Programming_Final/.github/workflows/release.yml
+#
+# كل ما عليك: ترفع تاغ جديد (مثلاً v1.0.6) والـ workflow:
+#   1. يبني الـ APK من سورس الريبو (apktool b .)
+#   2. يولّد version.json و apps.json من الـ APK المبني
+#   3. يسوي Release يرفع فيه الـ APK + version.json + apps.json
+#   4. يحدّث apps.json على فرع main — لأن التطبيق المعدّل يقرأه من:
+#      https://raw.githubusercontent.com/Alkaraonge/Ahmed_Programming_Final/main/apps.json
+#
+# التوقيع (اختياري لكن مهم للتثبيت فوق النسخة القديمة):
+#   Settings → Secrets and variables → Actions → New secret
+#     KEYSTORE_B64   = ناتج: base64 -w0 my.keystore
+#     KEYSTORE_PASS  = كلمة سر الـ keystore
+#     KEY_ALIAS      = alias المفتاح
+#     KEY_PASS       = كلمة سر المفتاح
+# ============================================================================
+name: Release + Auto version.json + Auto apps.json
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install apktool/aapt/apksigner
+        run: |
+          set -e
+          sudo apt-get update
+          sudo apt-get install -y apktool aapt apksigner
+
+      - name: Sync apktool versionInfo with release tag
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME#v}"
+          if [[ ! "$TAG" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "ERROR: التاغ لازم يكون مثل v1.0.6"
+            exit 1
+          fi
+          IFS='.' read -r MAJ MIN PAT <<< "$TAG"
+          VERSION_CODE=$(( MAJ*100000 + MIN*1000 + PAT ))
+          sed -i \
+            -e "s/versionCode: .*/versionCode: '${VERSION_CODE}'/" \
+            -e "s/versionName: .*/versionName: ${TAG}/" \
+            apktool.yml
+          grep -E 'versionCode|versionName' apktool.yml
+
+      - name: Build APK from decoded repo
+        run: |
+          set -euo pipefail
+          APK="Ahmed_BYD_Final_${GITHUB_REF_NAME}.apk"
+          apktool b . -o "$APK"
+          ls -lh "$APK"
+
+      - name: Sign APK (apksigner) if repo secrets exist
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.KEY_PASS }}
+        run: |
+          set -e
+          APK="Ahmed_BYD_Final_${GITHUB_REF_NAME}.apk"
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "::warning::KEYSTORE_B64 مو مضبوط — راح يُرفع APK بدون توقيع. للتثبيت فوق النسخة القديمة أضف أسرار التوقيع."
+            exit 0
+          fi
+          echo "$KEYSTORE_B64" | base64 -d > /tmp/release.keystore
+          apksigner sign \
+            --ks /tmp/release.keystore \
+            --ks-pass pass:"$KEYSTORE_PASS" \
+            --ks-key-alias "$KEY_ALIAS" \
+            --key-pass pass:"$KEY_PASS" \
+            --out "${APK}.signed" "$APK"
+          mv "${APK}.signed" "$APK"
+          apksigner verify "$APK"
+
+      - name: Generate version.json from built APK
+        run: |
+          set -euo pipefail
+          APK="Ahmed_BYD_Final_${GITHUB_REF_NAME}.apk"
+          ASSET="$(basename "$APK")"
+          TAG="${GITHUB_REF_NAME}"
+
+          VERSION_NAME=$(aapt dump badging "$APK" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p")
+          [ -n "$VERSION_NAME" ] || { echo "ERROR: ما قدرت أقرأ versionName"; exit 1; }
+          IFS='.' read -r MAJ MIN PAT <<< "$VERSION_NAME"
+          MAJ=${MAJ:-0}; MIN=${MIN:-0}; PAT=${PAT:-0}
+          VERSION_CODE=$(( MAJ*100000 + MIN*1000 + PAT ))
+          SHA256=$(sha256sum "$APK" | awk '{print $1}')
+          SIZE=$(stat -c%s "$APK")
+          URL="https://github.com/Alkaraonge/Ahmed_Programming_Final/releases/download/${TAG}/${ASSET}"
+
+          python3 - "$VERSION_NAME" "$VERSION_CODE" "$URL" "$SHA256" "$SIZE" <<'PY' > version.json
+          import json, sys
+          version, code, url, sha256, size = sys.argv[1:6]
+          print(json.dumps({
+              "version": version,
+              "versionName": version,
+              "versionCode": int(code),
+              "url": url,
+              "downloadUrl": url,
+              "sha256": sha256,
+              "size": int(size),
+              "changelog": f"التحديث {version}"
+          }, ensure_ascii=False, indent=2))
+          PY
+          cat version.json
+
+      - name: Generate apps.json (store catalog)
+        run: |
+          set -euo pipefail
+          chmod +x gen_apps_json.sh
+          ./gen_apps_json.sh "Ahmed_BYD_Final_${GITHUB_REF_NAME}.apk" "${GITHUB_REF_NAME}"
+
+      - name: Create GitHub Release with APK + version.json + apps.json
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            Ahmed_BYD_Final_${{ github.ref_name }}.apk
+            version.json
+            apps.json
+
+      - name: Publish apps.json to main branch
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git checkout -B main origin/main
+          git add apps.json
+          git diff --cached --quiet && { echo "apps.json ما تغيّر"; exit 0; }
+          git commit -m "catalog: تحديث apps.json للإصدار ${GITHUB_REF_NAME}"
+          git push origin main
