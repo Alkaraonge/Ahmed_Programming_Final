@@ -1393,23 +1393,7 @@
 
     .line 288
     .line 289
-    iget-object v6, v6, LSm1;->b:Ljava/lang/String;
-
-    .line 290
-    .line 291
-    move-object/from16 v7, p2
-
-    .line 292
-    .line 293
-    invoke-virtual {v6, v7}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
-
-    .line 294
-    .line 295
-    .line 296
-    move-result v6
-
-    .line 297
-    if-nez v6, :cond_d
+    # KIMI-PATCH: فلتر الباكج الذاتي محذوف — التطبيق يشوف نفسه بالمتجر
 
     .line 298
     .line 299
@@ -1517,11 +1501,7 @@
 
     .line 2
     .line 3
-    invoke-static {p0, v0}, LDk0;->u(Ljava/lang/Object;Ljava/lang/String;)V
-
     .line 4
-    .line 5
-    .line 6
     const/16 v0, 0x2f
 
     .line 7
