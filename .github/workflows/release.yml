@@ -57,8 +57,8 @@ jobs:
           IFS='.' read -r MAJ MIN PAT <<< "$TAG"
           VERSION_CODE=$(( MAJ*100000 + MIN*1000 + PAT ))
           sed -i \
-            -e "s/versionCode: .*/versionCode: '${VERSION_CODE}'/" \
-            -e "s/versionName: .*/versionName: ${TAG}/" \
+            -e "s/versionCode: .*/versionCode: ${VERSION_CODE}/" \
+            -e "s/versionName: .*/versionName: '${TAG}'/" \
             apktool.yml
           grep -E 'versionCode|versionName' apktool.yml
 
