@@ -42,7 +42,7 @@ jobs:
         run: |
           set -e
           sudo apt-get update
-          sudo apt-get install -y apksigner wget
+          sudo apt-get install -y apksigner aapt wget
           wget -q https://github.com/iBotPeaches/Apktool/releases/download/v2.10.0/apktool_2.10.0.jar -O /tmp/apktool.jar
           java -jar /tmp/apktool.jar --version
 
