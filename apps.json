@@ -1,0 +1,16 @@
+[
+  {
+    "id": 1,
+    "package": "com.ahmed.bydvoice",
+    "versionCode": 100005,
+    "versionName": "1.0.5",
+    "minSdk": 21,
+    "size": 106144344,
+    "sha256": "362954e6783d36fbee66537097cb57622f9bc0c84a9189cccb7453b85dac8657",
+    "kind": "apk",
+    "file": "https://github.com/Alkaraonge/Ahmed_Programming_Final/releases/download/v1.0.5/Ahmed_BYD_Final_v1.0.5.apk",
+    "names": {"en": "Ahmed BYD", "ar": "أحمد بي واي دي"},
+    "notes": {"en": "update 1.0.5", "ar": "التحديث 1.0.5"},
+    "icon": ""
+  }
+]
